@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Settings, Save, Plus, Trash2, X, Trophy, Calculator, Info, Minus } from 'lucide-react';
+import { Settings, Save, Plus, Trash2, X, Trophy, Calculator, Info, Minus, Medal } from 'lucide-react';
 
 type Stats = {
   adesao: number;
@@ -30,16 +30,29 @@ const getCurrentDate = () => {
   const today = new Date();
   const day = String(today.getDate()).padStart(2, '0');
   const month = String(today.getMonth() + 1).padStart(2, '0');
-  return `${day}-${month}`;
+  return `${day}/${month}`;
 };
 
-const CompactStatControl = ({ label, value, onChange }: { label: string, value: number, onChange: (v: number) => void }) => (
-  <div className="flex flex-col items-center bg-white p-2 rounded-lg border border-gray-200 shadow-sm">
-    <span className="text-[10px] font-bold text-gray-500 mb-1 text-center leading-tight h-6 flex items-center">{label}</span>
-    <div className="flex items-center gap-1 w-full justify-between">
-      <button onClick={() => onChange(Math.max(0, value - 1))} className="p-1 bg-red-50 text-red-500 hover:bg-red-100 rounded-md"><Minus size={14}/></button>
-      <span className="font-bold text-gray-800 text-sm">{value}</span>
-      <button onClick={() => onChange(value + 1)} className="p-1 bg-green-50 text-green-500 hover:bg-green-100 rounded-md"><Plus size={14}/></button>
+const CompactStatControl = ({ label, value, onChange, color }: { label: string, value: number, onChange: (v: number) => void, color: string }) => (
+  <div 
+    className="flex flex-col items-center p-3 rounded-2xl border transition-all hover:shadow-sm"
+    style={{ backgroundColor: `${color}15`, borderColor: `${color}30`, color: color }}
+  >
+    <span className="text-[10px] font-black mb-2 text-center uppercase tracking-wider opacity-90">{label}</span>
+    <div className="flex items-center gap-2 w-full justify-between px-1">
+      <button 
+        onClick={() => onChange(Math.max(0, value - 1))} 
+        className="p-1.5 rounded-lg transition-colors hover:bg-white/80 active:scale-95"
+      >
+        <Minus size={16} strokeWidth={3}/>
+      </button>
+      <span className="font-black text-lg">{value}</span>
+      <button 
+        onClick={() => onChange(value + 1)} 
+        className="p-1.5 rounded-lg transition-colors hover:bg-white/80 active:scale-95"
+      >
+        <Plus size={16} strokeWidth={3}/>
+      </button>
     </div>
   </div>
 );
@@ -82,7 +95,6 @@ export default function App() {
   };
 
   const handleSave = () => {
-    // Sort participants by score descending
     const sorted = [...tempParticipants].sort((a, b) => b.score - a.score);
     setParticipants(sorted);
     localStorage.setItem('scoreboard_data', JSON.stringify({ participants: sorted }));
@@ -121,90 +133,87 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#5c94fc] relative overflow-hidden font-retro select-none">
-      {/* Scenery - Ground */}
-      <div className="absolute bottom-0 w-full h-24 sm:h-32 flex flex-col z-0">
-        <div className="h-6 sm:h-8 bg-[#00a800] border-t-4 border-black w-full" style={{ backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.1) 10px, rgba(0,0,0,0.1) 20px)' }}></div>
-        <div className="flex-1 bg-[#c84c0c] w-full relative" style={{ backgroundImage: 'radial-gradient(#000 15%, transparent 16%), radial-gradient(#000 15%, transparent 16%)', backgroundSize: '20px 20px', backgroundPosition: '0 0, 10px 10px' }}></div>
-      </div>
+    <div className="min-h-screen bg-[#f0f4f8] relative overflow-x-hidden font-sans text-[#333846] select-none selection:bg-[#1a657d] selection:text-white pb-32">
       
-      {/* Scenery - Pipe */}
-      <div className="absolute bottom-24 sm:bottom-32 left-4 sm:left-10 w-16 sm:w-24 h-24 sm:h-32 flex flex-col items-center z-0">
-        <div className="w-20 sm:w-28 h-8 sm:h-12 bg-[#00a800] border-4 border-black z-10"></div>
-        <div className="w-16 sm:w-24 flex-1 border-l-4 border-r-4 border-black bg-[#00a800] shadow-[inset_-10px_0_rgba(0,0,0,0.2)] -mt-1"></div>
-      </div>
-
-      {/* Scenery - Coin */}
-      <div className="absolute bottom-52 sm:bottom-72 left-8 sm:left-16 w-8 sm:w-12 h-10 sm:h-16 bg-[#f8d820] border-4 border-black rounded-full flex items-center justify-center animate-bounce z-0">
-        <div className="w-2 sm:w-4 h-6 sm:h-10 border-2 sm:border-4 border-[#c8a008] rounded-full"></div>
-      </div>
-
-      {/* Scenery - Bricks Right */}
-      <div className="hidden sm:grid absolute top-32 right-10 w-24 h-24 grid-cols-2 gap-1 border-4 border-black bg-black z-0">
-         <div className="bg-[#c84c0c]"></div>
-         <div className="bg-[#c84c0c]"></div>
-         <div className="bg-[#c84c0c] col-span-2"></div>
-         <div className="bg-[#c84c0c]"></div>
-         <div className="bg-[#c84c0c]"></div>
-      </div>
-
-      {/* Scenery - Mushroom */}
-      <div className="hidden sm:flex absolute bottom-32 right-16 flex-col items-center z-0">
-        <div className="w-16 h-16 bg-[#f83800] border-4 border-black rounded-t-full relative overflow-hidden">
-          <div className="absolute top-2 left-2 w-4 h-4 bg-white rounded-full"></div>
-          <div className="absolute top-2 right-2 w-4 h-4 bg-white rounded-full"></div>
-          <div className="absolute top-6 left-6 w-4 h-4 bg-white rounded-full"></div>
-        </div>
-        <div className="w-12 h-10 bg-[#f8d898] border-x-4 border-b-4 border-black rounded-b-xl flex justify-center items-start pt-1">
-          <div className="w-2 h-4 bg-black rounded-full mx-1"></div>
-          <div className="w-2 h-4 bg-black rounded-full mx-1"></div>
-        </div>
-      </div>
+      {/* Colorful Background Blobs */}
+      <div className="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-[#1a657d] rounded-full mix-blend-multiply filter blur-[100px] opacity-40 pointer-events-none animate-pulse"></div>
+      <div className="absolute top-[20%] right-[-10%] w-[400px] h-[400px] bg-[#df9f33] rounded-full mix-blend-multiply filter blur-[100px] opacity-40 pointer-events-none animate-pulse" style={{ animationDelay: '1s' }}></div>
+      <div className="absolute bottom-[-10%] left-[20%] w-[600px] h-[600px] bg-[#cc4e4e] rounded-full mix-blend-multiply filter blur-[120px] opacity-30 pointer-events-none animate-pulse" style={{ animationDelay: '2s' }}></div>
 
       {/* Main Content */}
-      <div className="relative z-10 flex flex-col items-center pt-8 sm:pt-16 px-4 pb-32">
+      <div className="relative z-10 flex flex-col items-center pt-12 sm:pt-20 px-4 max-w-5xl mx-auto">
         
-        {/* Title Box */}
-        <div className="bg-[#f8d820] border-4 border-black p-4 sm:p-6 mb-4 sm:mb-8 shadow-[inset_4px_4px_white,inset_-4px_-4px_#c8a008] transform hover:scale-105 transition-transform">
-          <h1 className="text-lg sm:text-2xl md:text-3xl text-black text-center tracking-widest uppercase">
-            PLACAR DIARIO - {getCurrentDate()}
+        {/* Header */}
+        <div className="mb-10 sm:mb-16 flex flex-col items-center bg-white/70 backdrop-blur-md px-12 py-8 rounded-3xl shadow-lg border border-white/60 relative overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#1a657d] via-[#cc4e4e] to-[#df9f33]"></div>
+          <div className="flex items-center gap-3 mb-4">
+            <span className="w-4 h-4 rounded-full bg-[#1a657d] shadow-md"></span>
+            <span className="w-4 h-4 rounded-full bg-[#cc4e4e] shadow-md"></span>
+            <span className="w-4 h-4 rounded-full bg-[#df9f33] shadow-md"></span>
+          </div>
+          <h1 className="text-4xl sm:text-6xl font-black tracking-tight uppercase bg-gradient-to-r from-[#1a657d] via-[#cc4e4e] to-[#df9f33] text-transparent bg-clip-text drop-shadow-sm text-center">
+            Placar Diário
           </h1>
+          <p className="text-[#333846] font-bold mt-4 tracking-widest uppercase text-sm sm:text-base bg-white/90 px-6 py-2 rounded-full shadow-md border border-slate-100 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            {getCurrentDate()}
+          </p>
         </div>
 
         {/* Table Box */}
-        <div className="bg-black border-4 border-white p-1 sm:p-2 rounded-xl shadow-[0_0_0_4px_black,0_10px_20px_rgba(0,0,0,0.5)] w-full max-w-4xl overflow-x-auto">
-          <table className="w-full text-white border-collapse min-w-[600px]">
-            <thead>
+        <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl border border-white w-full overflow-hidden">
+          <table className="w-full text-[#333846] border-collapse min-w-[500px]">
+            <thead className="bg-[#333846] text-white">
               <tr>
-                <th className="border-2 border-white p-3 sm:p-4 text-[#5c5cff] text-left text-xs sm:text-sm md:text-base tracking-wider w-1/2 relative">
-                  PARTICIPANTES
-                  <div className="absolute right-0 top-0 bottom-0 flex items-center justify-center translate-x-1/2">
-                    <span className="text-white bg-black px-2">X</span>
-                  </div>
-                </th>
-                <th className="border-2 border-white p-3 sm:p-4 text-[#f8d820] text-right text-xs sm:text-sm md:text-base tracking-wider w-1/2">PONTUAÇÃO</th>
+                <th className="p-5 sm:p-6 text-left text-sm font-bold uppercase tracking-wider w-1/2">Participantes</th>
+                <th className="p-5 sm:p-6 text-right text-sm font-bold uppercase tracking-wider w-1/2">Pontuação</th>
               </tr>
             </thead>
-            <tbody>
-              {participants.map((p, index) => (
-                <tr key={p.id} className="hover:bg-white/10 transition-colors">
-                  <td className="border-2 border-white p-3 sm:p-4 text-left text-xs sm:text-sm md:text-base uppercase">
-                    <div className="flex items-center gap-3">
-                      {index === 0 && <Trophy className="w-5 h-5 text-yellow-400 inline-block animate-pulse" />}
-                      {index === 1 && <Trophy className="w-5 h-5 text-gray-400 inline-block" />}
-                      {index === 2 && <Trophy className="w-5 h-5 text-amber-600 inline-block" />}
-                      {index > 2 && <span className="w-5 inline-block text-center text-gray-500">{index + 1}</span>}
-                      {p.name}
-                    </div>
-                  </td>
-                  <td className="border-2 border-white p-3 sm:p-4 text-right text-xs sm:text-sm md:text-base uppercase">
-                    {p.score} pontos
-                  </td>
-                </tr>
-              ))}
+            <tbody className="divide-y divide-slate-100">
+              {participants.map((p, index) => {
+                let rowClass = "hover:bg-slate-50/80 transition-colors group border-l-4 border-transparent";
+                let badgeColor = "bg-[#333846]";
+                let icon = <span className="text-sm font-bold text-slate-400 w-6 text-center">{index + 1}</span>;
+                
+                if (index === 0) {
+                  rowClass = "bg-gradient-to-r from-[#df9f33]/20 to-transparent border-l-4 border-[#df9f33] hover:from-[#df9f33]/30 transition-colors";
+                  badgeColor = "bg-[#df9f33] text-white shadow-lg shadow-[#df9f33]/40";
+                  icon = <Trophy className="w-7 h-7 text-[#df9f33] drop-shadow-md" />;
+                } else if (index === 1) {
+                  rowClass = "bg-gradient-to-r from-slate-300/50 to-transparent border-l-4 border-slate-400 hover:from-slate-300/80 transition-colors";
+                  badgeColor = "bg-slate-400 text-white shadow-lg shadow-slate-400/40";
+                  icon = <Medal className="w-7 h-7 text-slate-400 drop-shadow-md" />;
+                } else if (index === 2) {
+                  rowClass = "bg-gradient-to-r from-[#cc4e4e]/20 to-transparent border-l-4 border-[#cc4e4e] hover:from-[#cc4e4e]/30 transition-colors";
+                  badgeColor = "bg-[#cc4e4e] text-white shadow-lg shadow-[#cc4e4e]/40";
+                  icon = <Medal className="w-7 h-7 text-[#cc4e4e] drop-shadow-md" />;
+                } else {
+                  rowClass = "hover:bg-[#1a657d]/5 transition-colors group border-l-4 border-transparent hover:border-[#1a657d]/30";
+                  badgeColor = "bg-[#333846] text-white";
+                }
+
+                return (
+                  <tr key={p.id} className={rowClass}>
+                    <td className="p-4 sm:p-6 text-left">
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 flex justify-center items-center">
+                          {icon}
+                        </div>
+                        <span className="font-black text-base sm:text-lg uppercase tracking-wide text-[#333846]">{p.name}</span>
+                      </div>
+                    </td>
+                    <td className="p-4 sm:p-6 text-right">
+                      <div className={`inline-flex items-baseline justify-center px-5 py-2 rounded-full ${badgeColor}`}>
+                        <span className="font-black text-xl sm:text-2xl">{p.score}</span>
+                        <span className="text-xs font-bold ml-1 uppercase tracking-wider opacity-90">pts</span>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
               {participants.length === 0 && (
                 <tr>
-                  <td colSpan={2} className="border-2 border-white p-8 text-center text-gray-500 text-sm">
+                  <td colSpan={2} className="p-12 text-center text-slate-400 text-sm font-medium">
                     Nenhum participante cadastrado.
                   </td>
                 </tr>
@@ -217,58 +226,57 @@ export default function App() {
       {/* Info Button */}
       <button 
         onClick={() => setShowRules(true)} 
-        className="fixed top-6 right-6 bg-[#f8d820] p-3 rounded-full shadow-[0_4px_0_#c8a008,0_8px_15px_rgba(0,0,0,0.3)] z-50 hover:translate-y-1 hover:shadow-[0_2px_0_#c8a008,0_4px_10px_rgba(0,0,0,0.3)] active:translate-y-2 active:shadow-none transition-all border-4 border-black"
-        title="Regras do Jogo"
+        className="fixed top-6 right-6 bg-white p-3.5 rounded-full shadow-lg border border-white text-[#1a657d] hover:text-white hover:bg-[#df9f33] hover:border-[#df9f33] hover:shadow-xl hover:-translate-y-1 transition-all z-50 group"
+        title="Regras de Pontuação"
       >
-        <Info className="w-6 h-6 text-black" />
+        <Info className="w-6 h-6 group-hover:scale-110 transition-transform" />
       </button>
 
       {/* Admin Button */}
       <button 
         onClick={openAdmin} 
-        className="fixed bottom-6 right-6 bg-white px-6 py-4 rounded-full shadow-[0_4px_0_#ccc,0_8px_15px_rgba(0,0,0,0.3)] z-50 hover:translate-y-1 hover:shadow-[0_2px_0_#ccc,0_4px_10px_rgba(0,0,0,0.3)] active:translate-y-2 active:shadow-none transition-all border-4 border-black flex items-center gap-3"
+        className="fixed bottom-8 right-8 bg-gradient-to-r from-[#1a657d] via-[#2a85a0] to-[#df9f33] bg-size-200 hover:bg-right text-white px-6 py-4 rounded-full shadow-lg shadow-[#1a657d]/30 hover:shadow-xl hover:shadow-[#df9f33]/40 hover:-translate-y-1 transition-all duration-500 flex items-center gap-3 z-50 border border-white/20"
         title="Abrir Calculadora / Gestora"
       >
-        <Calculator className="w-6 h-6 sm:w-8 sm:h-8 text-black" />
-        <span className="font-black text-black text-sm sm:text-base uppercase tracking-widest">Calculadora</span>
+        <Calculator className="w-6 h-6 animate-bounce" style={{ animationDuration: '3s' }} />
+        <span className="font-black text-sm sm:text-base uppercase tracking-wider">Calculadora</span>
       </button>
 
       {/* Rules Modal */}
       {showRules && (
-        <div className="fixed inset-0 bg-black/80 z-[100] flex flex-col items-center justify-center p-4 font-retro backdrop-blur-sm">
-          <div className="bg-[#f8d820] border-4 border-black p-4 mb-4 shadow-[inset_4px_4px_white,inset_-4px_-4px_#c8a008]">
-            <h2 className="text-lg sm:text-xl md:text-2xl text-black text-center tracking-widest uppercase">
-              REGRAS DO JOGO
-            </h2>
-          </div>
-          <div className="bg-black border-4 border-white p-6 sm:p-8 rounded-xl shadow-[0_0_0_4px_black] w-full max-w-2xl relative">
-            <button onClick={() => setShowRules(false)} className="absolute top-4 right-4 text-white hover:text-gray-300">
-              <X className="w-6 h-6 sm:w-8 sm:h-8" />
-            </button>
-            <div className="text-white space-y-6 text-xs sm:text-sm md:text-base leading-relaxed mt-4">
-              <div className="flex items-center gap-3 justify-center mb-8">
-                <span className="text-xl sm:text-2xl">🍄</span>
-                <h3 className="text-base sm:text-lg md:text-xl">Pontuação do Game</h3>
+        <div className="fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-4 backdrop-blur-md transition-opacity">
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100">
+            <div className="p-6 sm:p-8">
+              <div className="flex justify-between items-center mb-6">
+                <h2 className="text-xl font-black text-[#333846] uppercase tracking-tight">
+                  Regras de Pontuação
+                </h2>
+                <button onClick={() => setShowRules(false)} className="text-slate-400 hover:text-[#cc4e4e] bg-slate-100 hover:bg-red-50 rounded-full transition-colors p-2">
+                  <X className="w-5 h-5" />
+                </button>
               </div>
-              <div className="flex items-center gap-4">
-                <span className="text-xl sm:text-2xl">⭐</span>
-                <p>Adesão = 20 pontos</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-xl sm:text-2xl">🪙</span>
-                <p>Inclusão = 15 pontos</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-xl sm:text-2xl">🎯</span>
-                <p>Substituição = 5 pontos</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-xl sm:text-2xl">🔄</span>
-                <p>Reativação = 5 pontos</p>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-xl sm:text-2xl">👤</span>
-                <p>Troca de Titularidade = 5 pontos</p>
+              
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-4 rounded-2xl border" style={{ backgroundColor: '#1a657d15', borderColor: '#1a657d30' }}>
+                  <span className="font-bold text-[#1a657d] uppercase text-sm">Adesão</span>
+                  <span className="font-black text-[#1a657d] text-lg">20 pts</span>
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-2xl border" style={{ backgroundColor: '#df9f3315', borderColor: '#df9f3330' }}>
+                  <span className="font-bold text-[#df9f33] uppercase text-sm">Inclusão</span>
+                  <span className="font-black text-[#df9f33] text-lg">15 pts</span>
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-2xl border" style={{ backgroundColor: '#cc4e4e15', borderColor: '#cc4e4e30' }}>
+                  <span className="font-bold text-[#cc4e4e] uppercase text-sm">Substituição</span>
+                  <span className="font-black text-[#cc4e4e] text-lg">5 pts</span>
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-2xl border" style={{ backgroundColor: '#33384615', borderColor: '#33384630' }}>
+                  <span className="font-bold text-[#333846] uppercase text-sm">Reativação</span>
+                  <span className="font-black text-[#333846] text-lg">5 pts</span>
+                </div>
+                <div className="flex items-center justify-between p-4 rounded-2xl border" style={{ backgroundColor: '#2a85a015', borderColor: '#2a85a030' }}>
+                  <span className="font-bold text-[#2a85a0] uppercase text-sm">Troca de Titularidade</span>
+                  <span className="font-black text-[#2a85a0] text-lg">5 pts</span>
+                </div>
               </div>
             </div>
           </div>
@@ -277,92 +285,100 @@ export default function App() {
 
       {/* Admin Modal */}
       {isEditing && (
-        <div className="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center p-4 font-sans backdrop-blur-sm">
-          <div className="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border-4 border-blue-500">
-            <div className="flex justify-between items-center mb-6 border-b pb-4">
-              <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
-                <Settings className="w-6 h-6 text-blue-500" />
-                Tela da Gestora
-              </h2>
-              <button onClick={() => setIsEditing(false)} className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                <X className="w-6 h-6 text-gray-500" />
+        <div className="fixed inset-0 bg-slate-900/60 z-[100] flex items-center justify-center p-4 backdrop-blur-md">
+          <div className="bg-white rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+            
+            {/* Modal Header */}
+            <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-white z-10">
+              <div className="flex items-center gap-3">
+                <div className="p-2.5 bg-gradient-to-br from-[#1a657d] to-[#2a85a0] rounded-xl shadow-md">
+                  <Calculator className="w-5 h-5 text-white" />
+                </div>
+                <h2 className="text-xl font-black text-[#333846] uppercase tracking-wide">
+                  Calculadora Gestora
+                </h2>
+              </div>
+              <button onClick={() => setIsEditing(false)} className="p-2 text-slate-400 hover:text-[#cc4e4e] bg-slate-100 hover:bg-red-50 rounded-full transition-colors">
+                <X className="w-6 h-6" />
               </button>
             </div>
             
-            <div className="space-y-6">
-              <div>
-                <div className="flex justify-between items-center mb-3">
-                  <label className="block text-sm font-bold text-gray-700">Participantes</label>
-                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">
-                    A lista será ordenada automaticamente pela pontuação
-                  </span>
-                </div>
-                
-                <div className="space-y-4">
-                  {tempParticipants.map((p, index) => (
-                    <div key={p.id} className="flex flex-col gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200 hover:border-blue-300 transition-colors">
-                      <div className="flex gap-3 items-center">
-                        <div className="flex-1">
-                          <input 
-                            type="text" 
-                            value={p.name}
-                            onChange={e => updateTempParticipant(p.id, 'name', e.target.value)}
-                            className="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none font-medium uppercase"
-                            placeholder="Nome do Participante"
-                          />
-                        </div>
-                        <div className="w-20 sm:w-24 flex flex-col items-center justify-center bg-white border border-gray-300 rounded-lg py-1 shadow-inner">
-                          <span className="text-[10px] text-gray-500 font-bold leading-none">TOTAL</span>
-                          <span className="font-black text-blue-600 text-lg">{p.score}</span>
+            {/* Modal Body */}
+            <div className="flex-1 overflow-y-auto p-6 bg-slate-50/80">
+              <div className="flex justify-between items-center mb-6">
+                <label className="block text-sm font-black text-[#333846] uppercase tracking-wider">Participantes</label>
+                <span className="text-xs font-bold text-[#1a657d] bg-[#1a657d]/10 px-3 py-1.5 rounded-full border border-[#1a657d]/20 uppercase tracking-wider">
+                  Ordenação automática
+                </span>
+              </div>
+              
+              <div className="space-y-5">
+                {tempParticipants.map((p) => (
+                  <div key={p.id} className="bg-white p-5 sm:p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+                    <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center mb-6">
+                      <div className="flex-1 w-full">
+                        <input 
+                          type="text" 
+                          value={p.name}
+                          onChange={e => updateTempParticipant(p.id, 'name', e.target.value)}
+                          className="w-full border-b-2 border-slate-200 bg-transparent px-2 py-2 focus:border-[#1a657d] outline-none font-black text-xl uppercase text-[#333846] transition-colors placeholder:text-slate-300"
+                          placeholder="NOME DO PARTICIPANTE"
+                        />
+                      </div>
+                      <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
+                        <div className="flex items-center gap-3 bg-[#333846] px-5 py-2.5 rounded-2xl shadow-inner">
+                          <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">Total</span>
+                          <span className="font-black text-white text-2xl">{p.score}</span>
                         </div>
                         <button 
                           onClick={() => removeTempParticipant(p.id)} 
-                          className="p-2.5 text-red-500 hover:bg-red-100 hover:text-red-700 rounded-lg transition-colors"
-                          title="Remover"
+                          className="p-3 text-slate-400 hover:bg-red-50 hover:text-[#cc4e4e] rounded-xl transition-colors"
+                          title="Remover participante"
                         >
-                          <Trash2 className="w-5 h-5" />
+                          <Trash2 className="w-6 h-6" />
                         </button>
                       </div>
-                      
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                        <CompactStatControl label="Adesão (20)" value={p.stats.adesao} onChange={(v) => updateTempStat(p.id, 'adesao', v)} />
-                        <CompactStatControl label="Inclusão (15)" value={p.stats.inclusao} onChange={(v) => updateTempStat(p.id, 'inclusao', v)} />
-                        <CompactStatControl label="Substituição (5)" value={p.stats.substituicao} onChange={(v) => updateTempStat(p.id, 'substituicao', v)} />
-                        <CompactStatControl label="Reativação (5)" value={p.stats.reativacao} onChange={(v) => updateTempStat(p.id, 'reativacao', v)} />
-                        <CompactStatControl label="Troca Tit. (5)" value={p.stats.troca} onChange={(v) => updateTempStat(p.id, 'troca', v)} />
-                      </div>
                     </div>
-                  ))}
-                  
-                  {tempParticipants.length === 0 && (
-                    <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-300 rounded-xl">
-                      Nenhum participante. Adicione um abaixo.
+                    
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 sm:gap-4">
+                      <CompactStatControl label="Adesão (20)" value={p.stats.adesao} onChange={(v) => updateTempStat(p.id, 'adesao', v)} color="#1a657d" />
+                      <CompactStatControl label="Inclusão (15)" value={p.stats.inclusao} onChange={(v) => updateTempStat(p.id, 'inclusao', v)} color="#df9f33" />
+                      <CompactStatControl label="Subst. (5)" value={p.stats.substituicao} onChange={(v) => updateTempStat(p.id, 'substituicao', v)} color="#cc4e4e" />
+                      <CompactStatControl label="Reativ. (5)" value={p.stats.reativacao} onChange={(v) => updateTempStat(p.id, 'reativacao', v)} color="#333846" />
+                      <CompactStatControl label="Troca (5)" value={p.stats.troca} onChange={(v) => updateTempStat(p.id, 'troca', v)} color="#2a85a0" />
                     </div>
-                  )}
-                </div>
+                  </div>
+                ))}
                 
-                <button 
-                  onClick={addTempParticipant} 
-                  className="mt-4 w-full py-3 flex items-center justify-center gap-2 text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-xl font-bold transition-colors border border-blue-200"
-                >
-                  <Plus className="w-5 h-5" /> Adicionar Novo Participante
-                </button>
+                {tempParticipants.length === 0 && (
+                  <div className="text-center py-16 text-slate-400 border-2 border-dashed border-slate-300 rounded-3xl bg-white">
+                    <p className="font-bold uppercase tracking-wider">Nenhum participante. Adicione um abaixo.</p>
+                  </div>
+                )}
               </div>
               
-              <div className="flex justify-end gap-3 pt-6 border-t mt-8">
-                <button 
-                  onClick={() => setIsEditing(false)} 
-                  className="px-6 py-3 text-gray-600 hover:bg-gray-100 rounded-xl font-bold transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button 
-                  onClick={handleSave} 
-                  className="px-6 py-3 bg-green-500 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-green-600 shadow-lg shadow-green-500/30 transition-all active:scale-95"
-                >
-                  <Save className="w-5 h-5" /> Salvar e Atualizar Placar
-                </button>
-              </div>
+              <button 
+                onClick={addTempParticipant} 
+                className="mt-6 w-full py-5 flex items-center justify-center gap-2 text-[#1a657d] bg-[#1a657d]/5 hover:bg-[#1a657d]/10 rounded-2xl font-black transition-colors border border-[#1a657d]/20 uppercase tracking-wider text-sm"
+              >
+                <Plus className="w-6 h-6" /> Adicionar Participante
+              </button>
+            </div>
+            
+            {/* Modal Footer */}
+            <div className="p-6 border-t border-slate-100 bg-white flex justify-end gap-4 z-10">
+              <button 
+                onClick={() => setIsEditing(false)} 
+                className="px-6 py-3.5 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition-colors uppercase text-sm tracking-wider"
+              >
+                Cancelar
+              </button>
+              <button 
+                onClick={handleSave} 
+                className="px-8 py-3.5 bg-gradient-to-r from-[#1a657d] to-[#2a85a0] text-white rounded-xl font-black flex items-center gap-2 hover:shadow-lg hover:shadow-[#1a657d]/30 transition-all active:scale-95 uppercase text-sm tracking-wider"
+              >
+                <Save className="w-5 h-5" /> Salvar Placar
+              </button>
             </div>
           </div>
         </div>

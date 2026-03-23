@@ -1,32 +1,39 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-retro: "Press Start 2P", system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer utilities {
+  .bg-size-200 {
+    background-size: 200% 200%;
+  }
 }
 
 body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: #5c94fc;
+  background-color: #f8fafc;
+  font-family: var(--font-sans);
 }
 
-/* Custom scrollbar for the table */
+/* Custom scrollbar for a cleaner look */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #000;
-  border: 1px solid #fff;
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #fff;
+  background: #cbd5e1;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ccc;
+  background: #94a3b8;
 }
